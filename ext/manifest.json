@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "Anon Control Panel",
+  "version": "1.0.0",
+  "description": "Режим ANON: тумблеры защиты от утечек — WebRTC, SOCKS5-прокси, фингерпринтинг, трекеры. Живое применение через browser.privacy + генерация user.js.",
+  "permissions": ["privacy", "browserSettings", "storage", "downloads"],
+  "browser_action": {
+    "default_title": "Anon Control Panel",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "panel.html",
+    "open_in_tab": true
+  }
+}

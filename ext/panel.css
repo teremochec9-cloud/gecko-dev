@@ -1,0 +1,107 @@
+/* Anon Control Panel — тёмное стекло, живые градиенты, плавные тумблеры */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0e14;
+  color: #e8ecf4;
+  font: 14px/1.45 system-ui, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+}
+
+/* --- фоновые «капли» --- */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.blob {
+  position: absolute; width: 46vw; height: 46vw; border-radius: 50%;
+  filter: blur(90px); opacity: .5;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.b1 { background: #0e5e52; top: -10%; left: -8%; }
+.b2 { background: #1b3a7a; top: 20%; right: -12%; animation-delay: -6s; }
+.b3 { background: #3a1b6e; bottom: -18%; left: 30%; animation-delay: -12s; }
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(4vw, 6vh) scale(1.15); }
+}
+
+header { padding: 28px 34px 6px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: .14em; font-weight: 800; }
+h1 span { color: #00c9a7; }
+
+.statusbar { margin-top: 10px; display: flex; gap: 18px; align-items: center; color: #9aa4b8; font-size: 12px; }
+.dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #3a4152; display: inline-block; margin-right: 5px;
+  transition: background .3s, box-shadow .3s;
+}
+.dot.on { background: #00e6b0; box-shadow: 0 0 10px rgba(0, 230, 176, .8); }
+
+main { max-width: 860px; margin: 18px auto 96px; padding: 0 22px; display: flex; flex-direction: column; gap: 26px; }
+section h2 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: .18em;
+  color: #8fa0bf; margin: 0 0 10px 6px;
+}
+
+.card {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 16px 18px; border-radius: 16px; margin-bottom: 10px;
+  background: rgba(22, 27, 38, .66);
+  border: 1px solid rgba(255, 255, 255, .07);
+  opacity: 0; transform: translateY(10px);
+  animation: up .5s cubic-bezier(.22, .8, .3, 1) forwards;
+}
+@keyframes up { to { opacity: 1; transform: none; } }
+
+.label { font-weight: 600; font-size: 14.5px; }
+.desc { color: #9aa4b8; font-size: 12.5px; margin-top: 4px; max-width: 560px; }
+
+.badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px; margin-left: 8px;
+  vertical-align: 2px; letter-spacing: .06em; font-weight: 600;
+}
+.badge.live { background: rgba(0, 201, 167, .15); color: #31e2bd; border: 1px solid rgba(0, 201, 167, .4); }
+.badge.profile { background: rgba(122, 162, 255, .12); color: #9db6ff; border: 1px solid rgba(122, 162, 255, .35); }
+
+/* --- переключатель --- */
+.switch {
+  flex: 0 0 auto; width: 52px; height: 30px; border-radius: 999px;
+  background: #272d3a; position: relative; cursor: pointer;
+  transition: background .35s, box-shadow .35s;
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #7e8798;
+  transition: left .35s cubic-bezier(.34, 1.56, .64, 1), background .25s;
+}
+.switch.on { background: linear-gradient(90deg, #00b389, #009dff); box-shadow: 0 0 16px rgba(0, 201, 167, .4); }
+.switch.on::after { left: 25px; background: #fff; }
+.switch.err { box-shadow: 0 0 0 2px #ff5470; }
+
+/* --- поля прокси --- */
+.cfg { display: flex; gap: 10px; margin-top: 12px; }
+.cfg label { color: #9aa4b8; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.cfg input {
+  background: rgba(9, 12, 18, .8); border: 1px solid rgba(255, 255, 255, .12);
+  color: #e8ecf4; border-radius: 9px; padding: 7px 10px; font-size: 12.5px;
+  width: 150px; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.cfg input:focus { border-color: #00c9a7; box-shadow: 0 0 0 3px rgba(0, 201, 167, .15); }
+
+/* --- нижняя панель генерации --- */
+.genbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(10, 13, 20, .85);
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  padding: 12px 22px; display: flex; gap: 14px; align-items: center; justify-content: center;
+}
+button {
+  background: linear-gradient(90deg, #00b389, #009dff);
+  border: none; color: #04121a; font-weight: 700; font-size: 13px;
+  padding: 10px 18px; border-radius: 12px; cursor: pointer;
+  transition: transform .18s, box-shadow .25s;
+}
+button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 170, 220, .35); }
+button:active { transform: scale(.97); }
+#gen-note { color: #8fa0bf; font-size: 12px; }

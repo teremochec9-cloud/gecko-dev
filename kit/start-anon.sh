@@ -20,6 +20,12 @@ sed -e "s/__SOCKS_HOST__/$SOCKS_HOST/g" \
     -e "s/__SOCKS_PORT__/$SOCKS_PORT/g" \
     "$DIR/user.js" > "$PROFILE/user.js"
 
+# Красивая тема: chrome/userChrome.css -> профиль
+if [ -d "$DIR/chrome" ]; then
+  mkdir -p "$PROFILE/chrome"
+  cp -f "$DIR/chrome/"*.css "$PROFILE/chrome/" 2>/dev/null || true
+fi
+
 # Предупредить, если прокси не слушается (режим останется fail-closed:
 # сайты не откроются, реальный IP не задействуется)
 if command -v nc >/dev/null 2>&1; then

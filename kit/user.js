@@ -5,6 +5,9 @@
 // Принцип: fail-closed. Весь трафик через SOCKS5 (Tor по умолчанию),
 // прямых соединений нет. Прокси упал — сайты не грузятся, но реальный
 // IP нигде не используется.
+//
+// Тумблеры «на выбор» есть в расширении Anon Control Panel (ext/):
+// оно применяет живые настройки сразу и умеет генерировать этот файл.
 // ============================================================
 
 // --- Маршрутизация: всё через SOCKS5, DNS тоже ---
@@ -42,6 +45,7 @@ user_pref("privacy.firstparty.isolate", true);            // изоляция х
 user_pref("privacy.trackingprotection.enabled", true);
 user_pref("privacy.trackingprotection.socialtracking.enabled", true);
 user_pref("network.cookie.cookieBehavior", 5);            // сторонние трекеры — нет
+user_pref("browser.https_only_mode", true);               // http:// запрещён
 
 // --- Локальные следы (всё в RAM, на диск не пишем) ---
 user_pref("browser.cache.disk.enable", false);
@@ -71,6 +75,22 @@ user_pref("gfx.font_rendering.opentype_svg.enabled", false);
 user_pref("browser.safebrowsing.malware.enabled", false); // хэши сайтов не идут в Google
 user_pref("browser.safebrowsing.phishing.enabled", false);
 user_pref("browser.safebrowsing.downloads.enabled", false);
+
+// --- Оптимизация (прирост зависит от железа) ---
+user_pref("gfx.webrender.all", true);            // GPU-композитинг вместо CPU
+user_pref("layers.gpu-process.enabled", true);
+user_pref("dom.image.loading.enabled", true);    // ленивая загрузка картинок
+user_pref("browser.sessionstore.interval", 60000); // писать сессию раз в минуту, а не каждые 15 с
+user_pref("browser.cache.memory.capacity", 512000); // RAM-кэш 500 МБ (дисковой кэш выключен)
+user_pref("media.memory_cache_max_size", 65536);
+user_pref("browser.tabs.unloadOnLowMemory", true); // фоновые вкладки освобождают память
+
+// --- Оформление: включить userChrome.css ---
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+
+// Для сборок Nightly/Dev/ESR и нашего форка: разрешить неподписанные
+// расширения (на стоковом release этот преф игнорируется).
+user_pref("xpinstall.signatures.required", false);
 
 // Обновления Firefox НЕ выключены — они тоже пойдут через прокси.
 // Сайтам и JS ничего не заблокировано сверх перечисленного: браузером

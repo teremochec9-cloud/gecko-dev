@@ -17,6 +17,12 @@ if not exist "%PROFILE%" mkdir "%PROFILE%"
 
 powershell -NoProfile -Command "(Get-Content '%~dp0user.js') -replace '__SOCKS_HOST__','%ANON_SOCKS_HOST%' -replace '__SOCKS_PORT__','%ANON_SOCKS_PORT%' | Set-Content '%PROFILE%\user.js'"
 
+rem Красивая тема: chrome\userChrome.css -> профиль
+if exist "%~dp0chrome" (
+  if not exist "%PROFILE%\chrome" mkdir "%PROFILE%\chrome"
+  copy /Y "%~dp0chrome\*.css" "%PROFILE%\chrome\" >nul 2>&1
+)
+
 echo ANON-rezhim: profil=%PROFILE%, SOCKS5=%ANON_SOCKS_HOST%:%ANON_SOCKS_PORT%
 start "" "%ANON_FX%" -profile "%PROFILE%" -no-remote %*
 endlocal

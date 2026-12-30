@@ -1,0 +1,54 @@
+/* ============================================================
+   userChrome.css — «Anonymous Beauty» для Firefox
+   Скруглённые вкладки, плавные анимации, свечение адресной строки.
+
+   Установка:
+   1) pref toolkit.legacyUserProfileCustomizations.stylesheets = true
+      (уже входит в kit/user.js и в user.js из панели)
+   2) положить этот файл в <папка профиля>/chrome/userChrome.css
+      (kit/start-anon.sh и start-anon.bat копируют его сами)
+   3) перезапустить Firefox
+   ============================================================ */
+
+:root {
+  --anon-accent: #00c9a7;
+  --anon-accent2: #7aa2ff;
+}
+
+/* --- Вкладки: «плавающие» с закруглением и анимациями --- */
+.tabbrowser-tab { transition: max-width .25s cubic-bezier(.4, 0, .2, 1), min-width .25s cubic-bezier(.4, 0, .2, 1) !important; }
+.tabbrowser-tab::before, .tabbrowser-tab::after { display: none !important; } /* убрать разделители */
+.tab-content { border-radius: 10px; margin: 0 2px; }
+.tab-background {
+  border-radius: 10px !important;
+  transition: background-color .25s ease, box-shadow .25s ease !important;
+}
+.tabbrowser-tab:not([selected]):not(:hover) .tab-background { background-color: transparent !important; }
+.tabbrowser-tab:hover .tab-background { background-color: rgba(255, 255, 255, .07) !important; }
+.tabbrowser-tab[selected] .tab-background {
+  background: linear-gradient(135deg, rgba(0, 201, 167, .16), rgba(122, 162, 255, .16)) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35) !important;
+}
+
+/* --- Адресная строка: пилюля + свечение при фокусе --- */
+.urlbar-background {
+  border-radius: 14px !important;
+  transition: box-shadow .2s ease, background-color .2s ease !important;
+}
+#urlbar[focused] .urlbar-background {
+  box-shadow: 0 0 0 2px var(--anon-accent) !important;
+}
+
+/* --- Кнопки тулбара: плавный hover, нажатие «вжимается» --- */
+.toolbarbutton-1 {
+  transition: background-color .2s ease, transform .18s ease !important;
+}
+.toolbarbutton-1:hover { background-color: rgba(255, 255, 255, .08) !important; }
+.toolbarbutton-1:active { transform: scale(.94) !important; }
+
+/* --- Контейнер тулбара: без грубой нижней линии --- */
+#navigator-toolbox { border-bottom: none !important; }
+#nav-bar { transition: background-color .25s ease !important; }
+
+/* --- Меню: скругления (Firefox 130+) --- */
+menupopup, panel { --panel-border-radius: 12px; }

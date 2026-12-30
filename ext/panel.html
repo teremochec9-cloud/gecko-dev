@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="panel.css">
+  <title>Anon Control Panel</title>
+</head>
+<body>
+  <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <header>
+    <h1>ANON<span>PANEL</span></h1>
+    <div class="statusbar">
+      <span><span id="proxy-status" class="dot"></span> прокси</span>
+      <span><span id="webrtc-status" class="dot"></span> webrtc</span>
+      <span><span id="rfp-status" class="dot"></span> rfp</span>
+    </div>
+  </header>
+  <main id="sections"></main>
+  <div class="genbar">
+    <button id="gen">⬇ Скачать user.js по тумблерам</button>
+    <span id="gen-note"></span>
+  </div>
+  <script src="common.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

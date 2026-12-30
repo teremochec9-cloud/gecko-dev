@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>ANON<span>MODE</span></h1>
+    <div class="dots">
+      <div class="dstat"><span id="d-proxy" class="dot"></span>прокси</div>
+      <div class="dstat"><span id="d-webrtc" class="dot"></span>webrtc</div>
+      <div class="dstat"><span id="d-rfp" class="dot"></span>rfp</div>
+    </div>
+    <button id="master">ВКЛЮЧИТЬ АНОН-РЕЖИМ</button>
+    <button id="open" class="ghost">Полная панель</button>
+    <button id="dl" class="ghost">⬇ Скачать user.js</button>
+    <div id="note"></div>
+  </div>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
