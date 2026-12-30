@@ -1,3 +1,5 @@
+<p align="center"><img src="ext/icons/logo.svg" width="128" alt="Anon Firefox — волк на щите"></p>
+
 # Firefox «Anonymous Mode» — форк + панель управления + кит
 
 Цель: **обычный Firefox остаётся как есть**, а отдельный запуск в режиме `anon`
@@ -8,16 +10,18 @@
 
 | Часть | Что делает |
 |---|---|
-| `ext/` | **Anon Control Panel** — расширение Firefox: тёмная панель с тумблерами «закрыть дыру» на выбор; live-тумблеры применяются мгновенно, остальные — в генерируемый `user.js` |
+| `ext/` | **Anon Control Panel** — расширение Firefox: тёмная панель с тумблерами «закрыть дыру» на выбор; live-тумблеры применяются мгновенно, остальные — в генерируемый `user.js`. Готовый пакет: `anon-control-panel.xpi` |
 | `kit/` | Профиль anon-режима: `user.js` (все защиты + оптимизация), `chrome/userChrome.css` (красивая тема), скрипты запуска |
 | `patches/` | Патч форка: WebRTC задушен на уровне C++ (`PeerConnectionImpl::Initialize` — единственная точка входа; ICE/STUN не стартуют, из about:config не обойти) |
 
 ## Anon Control Panel (тумблеры «на выбор»)
 
 Установка на стоковом Firefox: `about:debugging` → This Firefox →
-**Load Temporary Add-on** → выбрать `ext/manifest.json`.
+**Load Temporary Add-on** → выбрать `ext/manifest.json` (или готовый
+`anon-control-panel.xpi` из кита).
 На сборках Nightly/Dev/ESR и нашем форке — постоянная установка
-(в `user.js` уже разрешены неподписанные расширения).
+(в `user.js` уже разрешены неподписанные расширения). Собрать .xpi самому:
+`cd ext && zip -r ../anon-control-panel.xpi .`
 
 Панель открывается кнопкой расширения → «Полная панель»:
 

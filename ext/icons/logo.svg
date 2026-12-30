@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00c9a7"/>
+      <stop offset="1" stop-color="#009dff"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a28"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- щит с градиентной каймой -->
+  <path d="M256 28 L472 104 V286 C472 398 380 468 256 496 C132 468 40 398 40 286 V104 Z" fill="url(#rim)"/>
+  <path d="M256 56 L448 124 V282 C448 380 366 442 256 468 C146 442 64 380 64 282 V124 Z" fill="url(#shield)"/>
+
+  <!-- волчья голова единым контуром: уши, лоб, скулы с зубцами, морда -->
+  <path d="M140 70 L216 162 L256 148 L296 162 L372 70
+           L350 210 L408 268 L362 280 L410 336 L356 348 L324 396
+           L256 462
+           L188 396 L156 348 L102 336 L150 280 L104 268 L162 210 Z" fill="#f2f7fa"/>
+
+  <!-- злые глаза: параллелограммы, внутренний угол ниже -->
+  <path d="M190 244 L236 264 L232 282 L196 264 Z" fill="#0b0e14"/>
+  <path d="M322 244 L276 264 L280 282 L316 264 Z" fill="#0b0e14"/>
+
+  <!-- нос -->
+  <path d="M256 390 L280 412 L256 438 L232 412 Z" fill="#0b0e14"/>
+</svg>

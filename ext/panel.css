@@ -25,6 +25,16 @@ body {
 }
 
 header { padding: 28px 34px 6px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo {
+  width: 46px; height: 46px;
+  filter: drop-shadow(0 4px 14px rgba(0, 170, 220, .35));
+  animation: bob 4s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
 h1 { margin: 0; font-size: 26px; letter-spacing: .14em; font-weight: 800; }
 h1 span { color: #00c9a7; }
 
