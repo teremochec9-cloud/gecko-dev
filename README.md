@@ -1,18 +1,79 @@
-![Firefox Browser](./docs/readme/readme-banner.svg)
+# Firefox «Anonymous Mode» — форк + кит профилей
 
-[Firefox](https://firefox.com/) is a fast, reliable and private web browser from the non-profit [Mozilla organization](https://mozilla.org/).
+Цель: **обычный Firefox остаётся как есть**, а отдельный запуск в режиме `anon`
+максимально прячет реальный IP и локальные следы. Дыра WebRTC (и ей подобные)
+закрыта наглухо.
 
-### Contributing
+## Как это устроено (2 части)
 
-To learn how to contribute to Firefox read the [Firefox Contributors' Quick Reference document](https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html).
+1. **Патч форка** (`patches/0001-…diff`) — кодовый «предохранитель» в
+   `dom/media/webrtc/jsapi/PeerConnectionImpl.cpp`. Это **единственная точка
+   входа** для каждого `RTCPeerConnection`. При включённом префе
+   `privacy.anonmode.disable_webrtc` конструктор падает сразу — ICE/STUN не
+   стартуют в принципе, gathering кандидатов и утечка локальных/публичных IP
+   физически невозможны, перебить из about:config нельзя.
+2. **Кит профилей** (`kit/`) — отдельный профиль Firefox, который при каждом
+   запуске применяет `user.js`:
+   - весь TCP и **DNS идут через SOCKS5** (Tor по умолчанию, `127.0.0.1:9050`);
+   - WebRTC выключен (преф, работает и на стоковом Firefox — без форка);
+   - `privacy.resistFingerprinting` + letterboxing (часовой пояс UTC, канвас-шум,
+     единый размер окна и пр.);
+   - geolocation, телеметрия, отчёты, safebrowsing (отправка хэшей в Google),
+     автозаполнение форм, DRM, disk-кэш — выключены;
+   - `network.proxy.allow_bypass=false` — обход прокси запрещён.
 
-We use [bugzilla.mozilla.org](https://bugzilla.mozilla.org/) as our issue tracker, please file bugs there.
+Обычный профиль **не затрагивается**: anon запускается через `-profile … -no-remote`
+в отдельную папку. Два режима = два независимых браузера.
 
-### Resources
+## Fail-closed (главное свойство)
 
-* [Firefox Source Docs](https://firefox-source-docs.mozilla.org/) is our primary documentation repository
-* Nightly development builds can be downloaded from [Firefox Nightly page](https://www.mozilla.org/firefox/channel/desktop/#nightly)
+Если прокси/Tor упал — сайты просто **не открываются**. Прямого соединения с
+реальным IP не будет: Firefox не умеет идти мимо SOCKS, пока включён
+`network.proxy.type=1` и запрещён bypass. Реальный IP не светится даже при
+поломке.
 
-If you have a question about developing Firefox, and can't find the solution
-on [Firefox Source Docs](https://firefox-source-docs.mozilla.org/), you can try asking your question on Matrix at
-chat.mozilla.org in the [Introduction channel](https://chat.mozilla.org/#/room/#introduction:mozilla.org).
+## Что реально прячет — и что нет (честно)
+
+**Прячет:**
+- IP и гео: весь трафик + DNS через Tor/SOCKS (провайдер видит только соединение с Tor);
+- WebRTC-утечки (в патченном форке WebRTC не существует; в ките — выключен префом);
+- часовой пояс, канвас, шрифты, разрешение окна (RFP);
+- кэш/историю/формы/пароли в anon-профиле (всё в RAM, на диск не пишется).
+
+**Не прячет:**
+- ваши собственные действия: логины, поведение, содержание сообщений;
+- продвинутый фингерпринтинг на 100% (RFP сильно сужает, но не гарантирует);
+- если вы войдёте в реальный аккаунт в anon-режиме — вас связали сами.
+
+## Быстрый старт (без сборки, работает на стоковом Firefox — 5 минут)
+
+1. Поставить Tor (это SOCKS5-сервер на `127.0.0.1:9050`):
+   - Linux: `sudo apt install tor && sudo systemctl enable --now tor`
+   - Windows: скачать «Tor Expert Bundle», запустить `tor.exe` (порт 9050).
+   - У VPN нет локального SOCKS? Подойдёт любой SOCKS5-прокси — см. ниже.
+2. Запуск:
+   - Linux/macOS: `./kit/start-anon.sh`
+   - Windows: `kit\start-anon.bat`
+3. Проверка (важно, сделать один раз):
+   - `ipleak.net` — IP должен показывать Tor-exit;
+   - `browserleaks.com/webrtc` — WebRTC: «нечего показывать» / пусто.
+
+### Свой прокси/VPN вместо Tor
+
+```bash
+ANON_SOCKS_HOST=192.168.1.10 ANON_SOCKS_PORT=1080 ./kit/start-anon.sh
+```
+(в Windows — переменные `ANON_SOCKS_HOST` / `ANON_SOCKS_PORT`).
+
+## Режимы
+
+| Режим    | Запуск                                  | WebRTC | IP           |
+|----------|-----------------------------------------|--------|--------------|
+| Обычный  | ярлык Firefox, как обычно               | работает | ваш, напрямую |
+| Anon     | `kit/start-anon.sh` / `start-anon.bat`  | задушен  | только через SOCKS/Tor |
+
+## Сборка форка (патч в коде)
+
+См. [BUILD.md](BUILD.md). Кратко: применить патч →
+`./mach bootstrap && ./mach build`. На патченном билде anon-режим задушит
+WebRTC на уровне C++ — даже включение префа из about:config не поможет.

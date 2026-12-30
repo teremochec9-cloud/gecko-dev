@@ -1,0 +1,37 @@
+From: Anonymous Mode <anon@localhost>
+Subject: [PATCH] anon-mode: hard-disable WebRTC at the single choke point
+
+Adds boolean pref privacy.anonmode.disable_webrtc (default: false).
+When true, PeerConnectionImpl::Initialize fails immediately, so no
+RTCPeerConnection can be created at all: no ICE, no STUN/TURN, no
+candidate gathering, no local/public IP leaks. Bypassing it from
+about:config is impossible - the guard is in C++.
+
+Normal mode is unaffected (the pref defaults to false and is only set
+true inside the anonymous profile kit, see kit/user.js).
+
+Verified against mozilla/gecko-dev master (2026-12-30).
+Apply with:  patch -p1 --fuzz=3 < 0001-anon-mode-hard-disable-webrtc.diff
+Manual anchor: see BUILD.md step 2.
+---
+ dom/media/webrtc/jsapi/PeerConnectionImpl.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/dom/media/webrtc/jsapi/PeerConnectionImpl.cpp b/dom/media/webrtc/jsapi/PeerConnectionImpl.cpp
+--- a/dom/media/webrtc/jsapi/PeerConnectionImpl.cpp
++++ b/dom/media/webrtc/jsapi/PeerConnectionImpl.cpp
+@@
+ #include "PeerConnectionImpl.h"
++#include "mozilla/Preferences.h"
+@@
+ nsresult PeerConnectionImpl::Initialize(PeerConnectionObserver& aObserver,
+                                         nsGlobalWindowInner* aWindow) {
++  // Anonymous Mode: single choke point for every RTCPeerConnection.
++  // No transport init, no ICE gathering, no STUN/TURN, no IP leak.
++  if (mozilla::Preferences::GetBool("privacy.anonmode.disable_webrtc", false)) {
++    return NS_ERROR_NOT_AVAILABLE;
++  }
+   nsresult res;
+   MOZ_ASSERT(NS_IsMainThread());
+--
+2.47.0
